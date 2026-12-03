@@ -77,7 +77,7 @@ canvas{display:block;max-width:100%;border-radius:10px}
   <h1>Escala de Comparación Social en Redes Sociales (ECSRS)</h1>
   <p class="sub">Cuestionario de autoinforme para jóvenes de 18 a 30 años que usan redes sociales</p>
   <h2>Datos generales</h2>
-  <label class="f" for="folio">Folio o código del participante (opcional, sin nombre)</label><input id="folio" type="text" placeholder="Ej. P001">
+  <label class="f" for="folio">Nombre del participante</label><input id="folio" type="text" placeholder="Nombre completo" autocomplete="off">
   <div class="grid">
     <div><label class="f" for="edad">Edad</label><input id="edad" type="number" min="1" max="99"></div>
     <div><label class="f" for="sexo">Sexo / Género</label><input id="sexo" type="text"></div>
@@ -161,7 +161,7 @@ function prog(){const k=Object.keys(getAns()).length;$("pb").style.width=k*2+"%"
 /* ---- Datos generales ---- */
 function datos(){const o=document.querySelector("input[name=ocup]:checked");
  return{folio:$("folio").value.trim(),edad:$("edad").value.trim(),sexo:$("sexo").value.trim(),ocup:o?o.value:"",otro:$("otro").value.trim(),estudios:$("estudios").value.trim(),red:$("red").value.trim(),horas:$("horas").value.trim()};}
-function valid(){const d=datos();return d.edad&&d.sexo&&d.ocup&&(d.ocup!="Otro"||d.otro)&&d.estudios&&d.red&&d.horas!==""&&$("acepto").checked;}
+function valid(){const d=datos();return d.folio&&d.edad&&d.sexo&&d.ocup&&(d.ocup!="Otro"||d.otro)&&d.estudios&&d.red&&d.horas!==""&&$("acepto").checked;}
 function chk(){$("otro").classList.toggle("hide",datos().ocup!="Otro");$("ini").disabled=!valid();}
 $("s1").addEventListener("input",chk);$("s1").addEventListener("change",chk);
 $("ini").onclick=()=>{DATA=datos();$("s1").classList.add("hide");$("s2").classList.remove("hide");scrollTo(0,0);};
@@ -192,11 +192,10 @@ function pdf(rec){const DATA=dOf(rec),ANS=ansOf(rec),RES=calificar(ANS);
  const need=hh=>{if(y+hh>285){doc.addPage();y=15;}};
  const T=(s,sz=10,b=false,gap=2,x=M,w=W)=>{doc.setFont("helvetica",b?"bold":"normal");doc.setFontSize(sz);const L=doc.splitTextToSize(String(s),w),hh=L.length*sz*0.42;need(hh+gap);doc.text(L,x,y+sz*0.33);y+=hh+gap;};
  const fecha=new Date(rec.t),fs=fecha.toLocaleDateString("es-MX",{day:"2-digit",month:"long",year:"numeric"})+" "+fecha.toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"});
- T("Escala de Comparación Social en Redes Sociales (ECSRS)",15,true,1);
- T("Reporte de resultados · "+fs,9.5,false,5);
+ T(DATA.folio,17,true,1);
+ T("Escala de Comparación Social en Redes Sociales (ECSRS) · Reporte de resultados",10,false,1);T(fs,9,false,5);
  T("Datos generales",11.5,true,2);
  const d=DATA;
- if(d.folio)T("Folio: "+d.folio,10,true,1);
  T(`Edad: ${d.edad}   ·   Sexo / Género: ${d.sexo}   ·   Ocupación: ${d.ocup=="Otro"?"Otro ("+d.otro+")":d.ocup}`,10,false,1);
  T(`Nivel de estudios / Carrera / Semestre: ${d.estudios}`,10,false,1);
  T(`Red social que más usa: ${d.red}   ·   Tiempo de uso diario: ${d.horas} h`,10,false,5);
@@ -231,8 +230,9 @@ function pdf(rec){const DATA=dOf(rec),ANS=ansOf(rec),RES=calificar(ANS);
   doc.setDrawColor(230);doc.line(M,y+hh-0.5,M+W,y+hh-0.5);y+=hh;});
  T("(R) = ítem inverso; la puntuación se recodificó (1→5, 2→4, 3→3, 4→2, 5→1) antes de sumar.",8,false,0);
  const pc=doc.getNumberOfPages();for(let p=1;p<=pc;p++){doc.setPage(p);doc.setFontSize(8);doc.setTextColor(120);doc.text(`ECSRS · Página ${p} de ${pc}`,105,292,{align:"center"});doc.setTextColor(0);}
- doc.setProperties({title:"ECSRS - resultados",subject:"ECSRS",keywords:"ECSRS1:"+enc(rec)});
- doc.save("ECSRS_resultados_"+fecha.toISOString().slice(0,10)+".pdf");
+ doc.setProperties({title:DATA.folio+" - ECSRS",subject:"ECSRS",keywords:"ECSRS1:"+enc(rec)});
+ const sn=DATA.folio.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w\s-]/g,"").trim().replace(/\s+/g,"_")||"Participante";
+ doc.save(sn+"_ECSRS_"+fecha.toISOString().slice(0,10)+".pdf");
 }
 </script>
 <script>
@@ -334,7 +334,7 @@ $("clr").onclick=()=>{if(confirm("¿Borrar TODOS los registros guardados en esta
 
 /* ---- CSV ---- */
 $("gcsv").onclick=()=>{const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
- const hd=["id","folio","fecha","edad","sexo","ocupacion","estudios","red_social","horas_uso","item25_ok",...Array.from({length:50},(_,i)=>"q"+(i+1)),...SUBS.map(s=>s.k+"_promedio"),...SUBS.map(s=>s.k+"_nivel")];
+ const hd=["id","nombre","fecha","edad","sexo","ocupacion","estudios","red_social","horas_uso","item25_ok",...Array.from({length:50},(_,i)=>"q"+(i+1)),...SUBS.map(s=>s.k+"_promedio"),...SUBS.map(s=>s.k+"_nivel")];
  const rows=CUR.all.map(o=>{const r=o.r;return[r.id,r.f,new Date(r.t).toISOString(),r.e,r.s,r.o=="Otro"?"Otro: "+r.x:r.o,r.u,r.r,r.h,o.res.attOk?1:0,...Array.from({length:50},(_,i)=>o.a[i+1]??""),...o.res.subs.map(s=>s.avg??""),...o.res.subs.map(s=>s.lv==null?"":NV[s.lv])].map(q).join(",");});
  const b=new Blob(["\ufeff"+[hd.map(q).join(","),...rows].join("\r\n")],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ECSRS_datos_"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();a.remove();};
 
