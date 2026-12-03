@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0a07">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ECSRS">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>ECSRS · Escala de Comparación Social en Redes Sociales</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--gold:#d6ae52;--gold2:#f1d98a;--ink:#f1e7cf;--mut:#b8a982;--line:rgba(214,174,82,.45);color-scheme:dark}
+*{box-sizing:border-box}
+html{background:#000}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);line-height:1.45;background:radial-gradient(ellipse at 50% 0%,#241b09 0%,#0b0a07 55%,#000 100%) fixed}
+.orbs{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.orbs i{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff1b8 0%,#e0b955 28%,#a8791f 62%,#4a3207 100%);box-shadow:0 22px 50px rgba(0,0,0,.65)}
+.orbs i:nth-child(1){width:200px;height:200px;left:-70px;top:16%}
+.orbs i:nth-child(2){width:110px;height:110px;right:7%;top:5%}
+.orbs i:nth-child(3){width:130px;height:130px;left:32%;bottom:-45px;filter:blur(1.5px)}
+.orbs i:nth-child(4){width:250px;height:250px;right:-90px;bottom:10%}
+.wrap{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:16px}
+.card{background:rgba(22,19,12,.58);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;padding:22px;margin-bottom:14px;box-shadow:0 12px 40px rgba(0,0,0,.55),0 0 22px rgba(214,174,82,.1)}
+h1{font-size:1.25rem;margin:0 0 6px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);text-align:center}
+h2{font-size:1rem;margin:22px 0 6px;color:var(--gold);letter-spacing:.05em}
+.sub{color:var(--mut);font-size:.92rem;margin:0;text-align:center}
+label.f{display:block;font-weight:600;font-size:.85rem;margin:12px 0 4px;color:var(--gold2)}
+input[type=text],input[type=number]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem;background:rgba(214,174,82,.2);color:#fff}
+input::placeholder{color:rgba(241,231,207,.5)}
+input:focus{outline:2px solid var(--gold);outline-offset:1px}
+input[type=radio],input[type=checkbox]{accent-color:var(--gold)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.orbs i:nth-child(4){display:none}}
+.radios label{display:inline-block;margin:4px 14px 4px 0;font-weight:400}
+.scale{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;font-size:.85rem}
+.scale span{background:rgba(214,174,82,.15);border:1px solid var(--line);padding:4px 10px;border-radius:20px}
+.consent{background:rgba(214,174,82,.14);border:1px solid var(--line);padding:12px;border-radius:12px;margin-top:16px;display:flex;gap:10px;font-weight:600}
+button{background:linear-gradient(180deg,#f6e3a1,#c9a24b);color:#2a1d04;border:0;border-radius:999px;padding:13px 30px;font-size:.95rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.sec{background:transparent;color:var(--gold2);border:1px solid var(--gold);box-shadow:none}
+.act{text-align:center;margin-top:18px}
+#bar{position:sticky;top:0;background:rgba(8,7,4,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:10px 4px;z-index:5;border-radius:0 0 14px 14px}
+#bar .t{height:8px;background:rgba(255,255,255,.14);border-radius:8px;overflow:hidden}#bar .t div{height:100%;background:linear-gradient(90deg,#c9a24b,#f6e3a1);width:0;transition:width .2s}
+#bar p{margin:4px 0 0;font-size:.85rem;color:var(--mut);text-align:right}
+.it{background:rgba(22,19,12,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:16px;padding:14px 16px;margin-bottom:10px;border:1px solid rgba(214,174,82,.3)}
+.it.miss{border-color:#ef4444;box-shadow:0 0 0 1px #ef4444}
+.it p{margin:0 0 10px}
+.opts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.opts input{position:absolute;opacity:0}
+.opts span{display:block;text-align:center;border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:12px;padding:8px 2px;cursor:pointer;font-weight:700}
+.opts small{display:block;font-weight:400;font-size:.68rem;color:var(--mut)}
+.opts input:checked+span{background:linear-gradient(180deg,#f6e3a1,#c9a24b);color:#2a1d04;border-color:var(--gold2)}
+.opts input:checked+span small{color:#5a430f}
+.opts input:focus-visible+span{outline:2px solid var(--gold2);outline-offset:2px}
+.hide{display:none}
+.home{display:grid;gap:12px;margin-top:18px}.home button{padding:24px;font-size:1.05rem}
+.tw{overflow-x:auto;margin:8px 0}table{border-collapse:collapse;font-size:.85rem;width:100%}th,td{border:1px solid rgba(214,174,82,.3);padding:5px 8px;text-align:center}th{background:rgba(214,174,82,.22);color:var(--gold2)}td:first-child{text-align:left}
+canvas{display:block;max-width:100%;border-radius:10px}
+</style>
+</head>
+<body>
+<div class="orbs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="wrap">
+
+<section id="s0" class="card" style="text-align:center">
+  <h1>ECSRS</h1><p class="sub">Escala de Comparación Social en Redes Sociales</p>
+  <div class="home"><button id="b-test">📝 Aplicar cuestionario</button><button id="b-an">📊 Análisis grupal</button><button id="inst" class="sec hide">⬇ Instalar en este dispositivo</button></div>
+</section>
+
+<section id="s1" class="card hide">
+  <button class="sec home-btn" style="margin-bottom:8px;padding:8px 14px">← Inicio</button>
+  <h1>Escala de Comparación Social en Redes Sociales (ECSRS)</h1>
+  <p class="sub">Cuestionario de autoinforme para jóvenes de 18 a 30 años que usan redes sociales</p>
+  <h2>Datos generales</h2>
+  <label class="f" for="folio">Folio o código del participante (opcional, sin nombre)</label><input id="folio" type="text" placeholder="Ej. P001">
+  <div class="grid">
+    <div><label class="f" for="edad">Edad</label><input id="edad" type="number" min="1" max="99"></div>
+    <div><label class="f" for="sexo">Sexo / Género</label><input id="sexo" type="text"></div>
+  </div>
+  <label class="f">Ocupación principal</label>
+  <div class="radios" id="ocup">
+    <label><input type="radio" name="ocup" value="Estudiante"> Estudiante</label>
+    <label><input type="radio" name="ocup" value="Empleado(a)"> Empleado(a)</label>
+    <label><input type="radio" name="ocup" value="Ambos"> Ambos</label>
+    <label><input type="radio" name="ocup" value="Otro"> Otro</label>
+  </div>
+  <input id="otro" type="text" class="hide" placeholder="Especifica tu ocupación">
+  <label class="f" for="estudios">Nivel de estudios (o Carrera / Semestre)</label><input id="estudios" type="text">
+  <div class="grid">
+    <div><label class="f" for="red">Red social que más usas</label><input id="red" type="text"></div>
+    <div><label class="f" for="horas">Tiempo promedio de uso al día (horas)</label><input id="horas" type="number" min="0" max="24" step="0.5"></div>
+  </div>
+  <h2>Instrucciones</h2>
+  <p>Tu participación es voluntaria y tus respuestas son confidenciales. Puedes dejar de responder en cualquier momento. No existen respuestas correctas ni incorrectas. Piensa en las <b>últimas cuatro semanas</b> y selecciona la opción que mejor describa con qué frecuencia te ocurrió cada situación:</p>
+  <div class="scale"><span>1 = Nunca</span><span>2 = Casi nunca</span><span>3 = A veces</span><span>4 = Casi siempre</span><span>5 = Siempre</span></div>
+  <label class="consent"><input type="checkbox" id="acepto"> He leído las instrucciones y acepto participar voluntariamente.</label>
+  <div class="act"><button id="ini" disabled>Iniciar</button></div>
+</section>
+
+<section id="s2" class="hide">
+  <div id="bar"><div class="t"><div id="pb"></div></div><p id="pt">0 de 50 respondidos</p></div>
+  <div id="items"></div>
+  <div class="act"><button id="fin">Finalizar</button></div>
+</section>
+
+<section id="s3" class="card hide" style="text-align:center">
+  <h1>¡Gracias por responder!</h1>
+  <p>Tu cuestionario se ha finalizado y el PDF con los resultados se descargó en tu dispositivo.</p>
+  <div class="act"><button id="again" class="sec">Descargar PDF de nuevo</button> <button id="nuevo" class="sec">Nueva aplicación</button></div>
+</section>
+
+<section id="s4" class="hide">
+  <div class="card"><button class="sec home-btn" style="margin-bottom:8px;padding:8px 14px">← Inicio</button>
+  <h1>Análisis grupal</h1>
+  <p class="sub">Selecciona todos los PDF generados por este cuestionario (puedes elegir muchos a la vez). También se incluyen los registros guardados en esta tablet.</p>
+  <p><input type="file" id="files" accept="application/pdf,.pdf" multiple></p>
+  <p id="msg" class="sub"></p><p id="stat"><b></b></p>
+  <label><input type="checkbox" id="excl" checked> Excluir a quienes no marcaron 3 en el ítem 25</label>
+  <div class="act"><button id="gpdf" disabled>Descargar informe grupal (PDF)</button> <button id="gcsv" class="sec" disabled>Descargar datos (CSV)</button></div>
+  <div class="act"><button id="clr" class="sec" style="padding:8px 14px;font-size:.85rem">Borrar registros de esta tablet</button></div></div>
+  <div id="out"></div>
+</section>
+</div>
+
+<script>
+const TXT=["Comparo mi cuerpo con los que veo en redes sociales.","Comparo mi rostro con el de personas que aparecen en publicaciones.","Acepto cómo se ve mi cuerpo sin compararlo con las publicaciones que veo en redes.","Al ver fotos de otras personas, cuestiono mi apariencia.","Comparo mi forma de vestir o arreglarme con la de otras personas en redes.","Siento que otras personas se ven mejor que yo en sus fotos.","Me siento cómodo(a) publicando fotos mías al natural, sin comparar mi rostro o arreglo con el de otras personas.","Tomo los cuerpos que veo en redes como referencia de cómo debería verme.","Pienso en cambiar algo de mi apariencia después de ver publicaciones.","Uso filtros o edito mis fotos para parecerme a lo que veo en redes.","Mantengo la misma satisfacción con mi apariencia después de revisar redes sociales.","Evito publicar fotos porque creo que no me veo tan bien como otras personas.",
+"Comparo mis avances académicos o laborales con los que otras personas publican.","Comparo mi situación económica con la que otras personas muestran.","Valoro mis propios avances personales o profesionales sin medirlos frente a lo que otros publican.","Comparo mis viajes o paseos con los que veo publicados.","Comparo mis relaciones de pareja con las que aparecen en redes.","Comparo mis amistades o vida social con las de otras personas.","Disfruto mi rutina y mis actividades diarias sin compararlas con el estilo de vida de otras personas en redes.","Comparo mis pertenencias con las que otras personas destacan o muestran en redes.","Pienso que otras personas tienen una vida mejor que la mía.","Siento que voy atrasado(a) al ver los logros de personas de mi edad.","Siento que avanzo a mi propio ritmo, independientemente de los logros que otras personas muestren en redes.","Al ver logros ajenos, les resto importancia a los míos.","Para verificar que lees con atención, marca la opción 3 (A veces) en este reactivo.",
+"Me siento triste.","Me siento frustrado(a).","Siento envidia.","Mantengo mi tranquilidad emocional después de ver publicaciones de otras personas.","Me siento ansioso(a) o inquieto(a).","Me siento inseguro(a) o insuficiente respecto a mí.","Me quedo pensando en ello durante un largo rato o me cuesta concentrarme en mis actividades.","Conservo la seguridad en mí mismo(a) y en lo que soy tras usar redes sociales.","Me siento desanimado(a) con respecto a mi situación actual.","Me siento motivado(a) a mejorar mis propios hábitos o metas.","Me siento inspirado(a) por las ideas o proyectos que otras personas comparten.","Me da gusto genuino por los logros de las otras personas.","Me siento satisfecho(a) y agradecido(a) con lo que tengo en mi vida.","Siento cercanía o conexión positiva con las personas que sigo.",
+"Reviso varias veces cuántas reacciones tiene lo que publico.","Doy mucha importancia a los 'me gusta' o reacciones que recibo.","Publico contenido por gusto propio, sin darle importancia a cuántos 'me gusta' o reacciones reciba.","Espero comentarios positivos para sentirme bien con lo que publiqué.","Me siento mal cuando recibo pocas reacciones.","Borro publicaciones porque no tuvieron la respuesta que esperaba.","Mantengo mis publicaciones en mi perfil aunque reciban pocas reacciones o comentarios.","Elijo qué publicar según lo que creo que otras personas aprobarán.","Comparo las reacciones que recibo con las de otras personas.","Mi estado de ánimo permanece estable sin importar la respuesta que tengan mis publicaciones.","Los comentarios o reacciones de otras personas cambian la forma en que me veo."];
+const HEAD={1:["A. Comparación de apariencia física"],13:["B. Comparación de logros y estilo de vida"],26:["C. Impacto emocional y cognitivo de la comparación","Después de compararme con otras personas en redes sociales…"],40:["D. Necesidad de aprobación digital"]};
+const LAB=["Nunca","Casi nunca","A veces","Casi siempre","Siempre"];
+const SUBS=[{k:"A",name:"A. Apariencia física",from:1,to:12,R:[3,7,11]},{k:"B",name:"B. Logros y estilo de vida",from:13,to:24,R:[15,19,23]},{k:"C1",name:"C1. Malestar emocional",from:26,to:34,R:[29,33]},{k:"C2",name:"C2. Impacto constructivo",from:35,to:39,R:[]},{k:"D",name:"D. Aprobación digital",from:40,to:50,R:[42,46,49]}];
+const RALL=new Set(SUBS.flatMap(s=>s.R));
+const NIV=["Baja frecuencia (Nunca / Casi nunca)","Frecuencia moderada (A veces)","Alta frecuencia (Casi siempre / Siempre)"];
+const INT={
+A:["Presencia mínima de comparación de la apariencia física. Refleja aceptación corporal e independencia frente a los estándares estéticos digitales.","Comparación situacional o esporádica de la apariencia; responde al contexto sin dominar la experiencia cotidiana.","Tendencia recurrente a evaluar su cuerpo, rostro o arreglo personal tomando como estándar lo que observa en redes, acompañada de inconformidad corporal, edición de imagen o evitación al mostrarse."],
+B:["Presencia mínima de comparación de logros y estilo de vida. Indica satisfacción con el propio ritmo de vida y logros, sin necesidad de contraste externo.","Comparación situacional o esporádica de logros y estilo de vida; responde al contexto sin dominar la experiencia cotidiana.","Tendencia recurrente a medir el propio progreso académico, laboral, económico o social frente a las publicaciones ajenas, con sensación de rezago o desvalorización personal."],
+C1:["Presencia mínima de malestar emocional asociado a la comparación. Indica estabilidad emocional tras navegar en redes.","Malestar emocional situacional o esporádico tras la comparación; responde al contexto sin dominar la experiencia cotidiana.","Tendencia recurrente a que la comparación detone tristeza, frustración, envidia, ansiedad, inseguridad o rumiación mental que interfiere con las actividades diarias."],
+C2:["Baja frecuencia de inspiración, motivación, gratitud o alegría por los logros ajenos al observar publicaciones de otras personas. Lectura independiente de C1.","Frecuencia moderada de impacto constructivo: a veces observar publicaciones de otros genera inspiración, motivación o gratitud. Lectura independiente de C1.","Observar las publicaciones de otros suele generar inspiración, motivación personal, gratitud por lo propio y alegría genuina por los logros ajenos. Lectura independiente de C1."],
+D:["Presencia mínima de búsqueda de validación digital. Refleja autonomía expresiva y estabilidad anímica frente a la interacción digital.","Búsqueda de validación situacional o esporádica; responde al contexto sin dominar la experiencia cotidiana.","Tendencia recurrente a que la autoestima, la conducta de publicación y el estado de ánimo dependan en gran medida de las reacciones ('me gusta' y comentarios) recibidas."]};
+const $=id=>document.getElementById(id);
+let DATA=null,ANS=null,RES=null,REC=null;
+
+/* ---- Render de ítems ---- */
+let h="";
+TXT.forEach((t,i)=>{const n=i+1;
+ if(HEAD[n]){h+=`<h2>${HEAD[n][0]}</h2>`+(HEAD[n][1]?`<p class="sub" style="margin-bottom:8px"><i>${HEAD[n][1]}</i></p>`:"");}
+ h+=`<div class="it" id="it${n}"><p><b>${n}.</b> ${n==25?"<i>"+t+"</i>":t}</p><div class="opts">`;
+ for(let v=1;v<=5;v++)h+=`<label><input type="radio" name="q${n}" value="${v}"><span>${v}<small>${LAB[v-1]}</small></span></label>`;
+ h+=`</div></div>`;});
+$("items").innerHTML=h;
+$("items").addEventListener("change",e=>{const it=e.target.closest(".it");if(it)it.classList.remove("miss");prog();});
+function getAns(){const a={};for(let n=1;n<=50;n++){const c=document.querySelector(`input[name=q${n}]:checked`);if(c)a[n]=+c.value;}return a;}
+function prog(){const k=Object.keys(getAns()).length;$("pb").style.width=k*2+"%";$("pt").textContent=k+" de 50 respondidos";}
+
+/* ---- Datos generales ---- */
+function datos(){const o=document.querySelector("input[name=ocup]:checked");
+ return{folio:$("folio").value.trim(),edad:$("edad").value.trim(),sexo:$("sexo").value.trim(),ocup:o?o.value:"",otro:$("otro").value.trim(),estudios:$("estudios").value.trim(),red:$("red").value.trim(),horas:$("horas").value.trim()};}
+function valid(){const d=datos();return d.edad&&d.sexo&&d.ocup&&(d.ocup!="Otro"||d.otro)&&d.estudios&&d.red&&d.horas!==""&&$("acepto").checked;}
+function chk(){$("otro").classList.toggle("hide",datos().ocup!="Otro");$("ini").disabled=!valid();}
+$("s1").addEventListener("input",chk);$("s1").addEventListener("change",chk);
+$("ini").onclick=()=>{DATA=datos();$("s1").classList.add("hide");$("s2").classList.remove("hide");scrollTo(0,0);};
+
+/* ---- Calificación ---- */
+function calificar(a){
+ const att=a[25];
+ const subs=SUBS.map(s=>{let sum=0,resp=0,tot=s.to-s.from+1;
+  for(let n=s.from;n<=s.to;n++)if(a[n]){resp++;sum+=RALL.has(n)?6-a[n]:a[n];}
+  const ok=resp>0&&(tot-resp)/tot<=0.2,avg=ok?Math.round(sum/resp*100)/100:null;
+  const lv=avg===null?null:avg<=2.33?0:avg<=3.66?1:2;
+  return{...s,sum,resp,tot,avg,lv};});
+ return{att,attOk:att===3,subs};}
+
+/* ---- Finalizar ---- */
+$("fin").onclick=()=>{
+ ANS=getAns();const falt=[];for(let n=1;n<=50;n++)if(!ANS[n])falt.push(n);
+ if(falt.length){falt.forEach(n=>$("it"+n).classList.add("miss"));$("it"+falt[0]).scrollIntoView({behavior:"smooth",block:"center"});
+  if(!confirm(`Faltan ${falt.length} reactivo(s) por responder (marcados en rojo).\n\n¿Deseas finalizar de todos modos?`))return;}
+ REC=makeRec(DATA,ANS);saveRec(REC);pdf(REC);$("s2").classList.add("hide");$("s3").classList.remove("hide");scrollTo(0,0);};
+$("again").onclick=()=>pdf(REC);
+$("nuevo").onclick=()=>location.reload();
+
+/* ---- PDF ---- */
+function pdf(rec){const DATA=dOf(rec),ANS=ansOf(rec),RES=calificar(ANS);
+ if(!window.jspdf){alert("No se pudo cargar el generador de PDF. Verifica tu conexión a internet e inténtalo de nuevo.");return;}
+ const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"}),M=15,W=180;let y=15;
+ const need=hh=>{if(y+hh>285){doc.addPage();y=15;}};
+ const T=(s,sz=10,b=false,gap=2,x=M,w=W)=>{doc.setFont("helvetica",b?"bold":"normal");doc.setFontSize(sz);const L=doc.splitTextToSize(String(s),w),hh=L.length*sz*0.42;need(hh+gap);doc.text(L,x,y+sz*0.33);y+=hh+gap;};
+ const fecha=new Date(rec.t),fs=fecha.toLocaleDateString("es-MX",{day:"2-digit",month:"long",year:"numeric"})+" "+fecha.toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"});
+ T("Escala de Comparación Social en Redes Sociales (ECSRS)",15,true,1);
+ T("Reporte de resultados · "+fs,9.5,false,5);
+ T("Datos generales",11.5,true,2);
+ const d=DATA;
+ if(d.folio)T("Folio: "+d.folio,10,true,1);
+ T(`Edad: ${d.edad}   ·   Sexo / Género: ${d.sexo}   ·   Ocupación: ${d.ocup=="Otro"?"Otro ("+d.otro+")":d.ocup}`,10,false,1);
+ T(`Nivel de estudios / Carrera / Semestre: ${d.estudios}`,10,false,1);
+ T(`Red social que más usa: ${d.red}   ·   Tiempo de uso diario: ${d.horas} h`,10,false,5);
+ T("Control de calidad (ítem 25)",11.5,true,2);
+ T(RES.attOk?"Aprobado: el participante marcó la opción 3 (A veces) en el reactivo de control de atención.":`ATENCIÓN: el participante ${RES.att?"marcó la opción "+RES.att:"no respondió"} en el reactivo de control (se esperaba 3 = A veces). Puede haber respuesta mecánica o falta de lectura; se recomienda revisar el cuestionario o excluirlo del análisis estadístico.`,10,!RES.attOk,5);
+ T("Puntajes por subescala",11.5,true,2);
+ const X=[M+1,66,86,108,132];
+ doc.setFillColor(229,231,235);need(8);doc.rect(M,y,W,7,"F");doc.setFont("helvetica","bold");doc.setFontSize(9);
+ ["Subescala","Suma","Respondidos","Promedio","Nivel"].forEach((t,i)=>doc.text(t,X[i],y+5));y+=7.5;
+ doc.setFont("helvetica","normal");
+ RES.subs.forEach(s=>{need(7);doc.setFontSize(9);doc.text(s.name,X[0],y+4.5);
+  if(s.avg===null){doc.text("—",X[1],y+4.5);doc.text(`${s.resp}/${s.tot}`,X[2],y+4.5);doc.text("No calculable (>20 % sin respuesta)",X[3],y+4.5);}
+  else{doc.text(String(s.sum),X[1],y+4.5);doc.text(`${s.resp}/${s.tot}`,X[2],y+4.5);doc.setFont("helvetica","bold");doc.text(s.avg.toFixed(2),X[3],y+4.5);doc.setFont("helvetica","normal");doc.text(["Baja","Moderada","Alta"][s.lv]+" frecuencia",X[4],y+4.5);}
+  doc.setDrawColor(220);doc.line(M,y+6.5,M+W,y+6.5);y+=7;});
+ y+=4;
+ T("Interpretación por dimensión",11.5,true,2);
+ RES.subs.forEach(s=>{T(s.name+(s.avg===null?" — No calculable":` — ${s.avg.toFixed(2)} · ${NIV[s.lv]}`),10,true,1);
+  T(s.avg===null?"Faltan más del 20 % de los reactivos de esta subescala, por lo que no se calcula su promedio.":INT[s.k][s.lv],9.5,false,3);});
+ T("Rangos de interpretación: 1.00–2.33 baja frecuencia · 2.34–3.66 frecuencia moderada · 3.67–5.00 alta frecuencia. C2 se lee en dirección propia (un puntaje alto indica impacto constructivo) y no se suma ni se promedia con C1.",8.5,false,3);
+ T("Notas: no se calcula un puntaje total global. Uso no diagnóstico: este instrumento no constituye un diagnóstico clínico ni establece niveles patológicos; los rangos son descriptivos y orientan únicamente la lectura individual o grupal.",8.5,false,6);
+ T("Detalle de respuestas por reactivo",11.5,true,2);
+ const C=[M+1,M+10,140,165];
+ const hdr=()=>{need(8);doc.setFillColor(229,231,235);doc.rect(M,y,W,6.5,"F");doc.setFont("helvetica","bold");doc.setFontSize(8.5);doc.text("N.º",C[0],y+4.6);doc.text("Reactivo",C[1],y+4.6);doc.text("Marcada",C[2],y+4.6);doc.text("Recodificada",C[3],y+4.6);y+=7;};
+ hdr();
+ TXT.forEach((t,i)=>{const n=i+1,v=ANS[n],r=RALL.has(n);
+  doc.setFont("helvetica","normal");doc.setFontSize(8.5);
+  const L=doc.splitTextToSize(t+(r?" (R)":"")+(n==25?" [control]":""),122),hh=L.length*3.7+2;
+  if(y+hh>285){doc.addPage();y=15;hdr();doc.setFont("helvetica","normal");doc.setFontSize(8.5);}
+  doc.text(String(n),C[0],y+3.6);doc.text(L,C[1],y+3.6);
+  doc.text(v?`${v} (${LAB[v-1]})`:"Sin respuesta",C[2],y+3.6);
+  doc.text(n==25?"—":v?String(r?6-v:v):"—",C[3]+6,y+3.6);
+  doc.setDrawColor(230);doc.line(M,y+hh-0.5,M+W,y+hh-0.5);y+=hh;});
+ T("(R) = ítem inverso; la puntuación se recodificó (1→5, 2→4, 3→3, 4→2, 5→1) antes de sumar.",8,false,0);
+ const pc=doc.getNumberOfPages();for(let p=1;p<=pc;p++){doc.setPage(p);doc.setFontSize(8);doc.setTextColor(120);doc.text(`ECSRS · Página ${p} de ${pc}`,105,292,{align:"center"});doc.setTextColor(0);}
+ doc.setProperties({title:"ECSRS - resultados",subject:"ECSRS",keywords:"ECSRS1:"+enc(rec)});
+ doc.save("ECSRS_resultados_"+fecha.toISOString().slice(0,10)+".pdf");
+}
+</script>
+<script>
+/* ===== v2: registros, inicio y análisis grupal ===== */
+const KEY="ecsrs_registros",POOL=new Map();let CUR=null,CH=[];
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s))));
+function makeRec(d,a){let s="";for(let n=1;n<=50;n++)s+=(a[n]||0);return{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),f:d.folio||"",t:Date.now(),e:d.edad,s:d.sexo,o:d.ocup,x:d.otro,u:d.estudios,r:d.red,h:d.horas,a:s};}
+const dOf=r=>({folio:r.f,edad:r.e,sexo:r.s,ocup:r.o,otro:r.x,estudios:r.u,red:r.r,horas:r.h});
+function ansOf(r){const a={};for(let n=1;n<=50;n++){const v=+r.a[n-1];if(v)a[n]=v;}return a;}
+function saveRec(r){try{const l=JSON.parse(localStorage.getItem(KEY)||"[]");l.push(r);localStorage.setItem(KEY,JSON.stringify(l));}catch(e){}}
+function loadStored(){try{JSON.parse(localStorage.getItem(KEY)||"[]").forEach(r=>POOL.set(r.id,r));}catch(e){}}
+let PEND=false;
+function show(id){["s0","s1","s2","s3","s4"].forEach(x=>$(x).classList.toggle("hide",x!==id));scrollTo(0,0);if(id==="s0"&&PEND)location.reload();}
+$("b-test").onclick=()=>show("s1");
+$("b-an").onclick=()=>{loadStored();show("s4");render();};
+document.querySelectorAll(".home-btn").forEach(b=>b.onclick=()=>show("s0"));
+
+/* ---- estadística ---- */
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const sd=a=>{if(a.length<2)return null;const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1));};
+const f2=v=>v==null||isNaN(v)?"—":v.toFixed(2);
+const lvl=v=>{v=Math.round(v*100)/100;return v<=2.33?0:v<=3.66?1:2;};
+const NV=["Baja","Moderada","Alta"];
+const num=v=>{const n=parseFloat(String(v).replace(",","."));return isNaN(n)?null:n;};
+const strip=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):"Sin dato";
+const normSex=s=>{const t=strip(s);if(/^(f|fem|muj)/.test(t))return"Femenino";if(/^(masc|hom|var)/.test(t)||t==="m")return"Masculino";return cap(t);};
+const cnt=a=>{const m={};a.forEach(k=>m[k]=(m[k]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1]);};
+function pear(x,y){const p=[];x.forEach((v,i)=>{if(v!=null&&y[i]!=null)p.push([v,y[i]]);});if(p.length<3)return null;const mx=mean(p.map(q=>q[0])),my=mean(p.map(q=>q[1]));let a=0,b=0,c=0;p.forEach(q=>{a+=(q[0]-mx)*(q[1]-my);b+=(q[0]-mx)**2;c+=(q[1]-my)**2;});return b&&c?a/Math.sqrt(b*c):null;}
+function alpha(s,u){const M=[];u.forEach(o=>{const row=[];for(let n=s.from;n<=s.to;n++){if(!o.a[n])return;row.push(RALL.has(n)?6-o.a[n]:o.a[n]);}M.push(row);});
+ const k=s.to-s.from+1;if(M.length<3)return null;const tot=sd(M.map(r=>r.reduce((x,y)=>x+y,0)))**2;if(!tot)return null;
+ let sv=0;for(let j=0;j<k;j++)sv+=sd(M.map(r=>r[j]))**2;return k/(k-1)*(1-sv/tot);}
+function analyze(){const ex=$("excl").checked;const all=[...POOL.values()].sort((a,b)=>a.t-b.t).map(r=>{const a=ansOf(r);return{r,a,res:calificar(a)};});
+ const use=all.filter(o=>!ex||o.res.attOk);return{all,use,excluded:all.length-use.length};}
+function stats(A){const u=A.use;
+ const ST=SUBS.map((s,i)=>{const v=u.map(o=>o.res.subs[i].avg).filter(x=>x!==null),dist=[0,0,0];v.forEach(x=>dist[lvl(x)]++);
+  return{s,n:v.length,m:mean(v),sd:sd(v),min:v.length?Math.min(...v):null,max:v.length?Math.max(...v):null,al:alpha(s,u),dist};});
+ const ed=u.map(o=>num(o.r.e)).filter(x=>x!==null),hr=u.map(o=>num(o.r.h)).filter(x=>x!==null);
+ const pc=l=>cnt(l).map(([k,n])=>`${k} ${n} (${(n/u.length*100).toFixed(1)} %)`).join(" · ");
+ const DESC=[`Participantes analizados: ${u.length} de ${A.all.length} registrados (excluidos por ítem 25: ${A.excluded}).`,
+  `Edad: M = ${f2(mean(ed))}, DE = ${f2(sd(ed))}, rango ${ed.length?Math.min(...ed)+"–"+Math.max(...ed):"—"}.`,
+  `Sexo / género: ${pc(u.map(o=>normSex(o.r.s)))}.`,`Ocupación: ${pc(u.map(o=>o.r.o))}.`,
+  `Horas de uso diario: M = ${f2(mean(hr))}, DE = ${f2(sd(hr))}.`,
+  `Redes más usadas: ${cnt(u.map(o=>cap(strip(o.r.r)))).slice(0,4).map(([k,n])=>k+" "+n).join(" · ")}.`];
+ const names=["A","B","C1","C2","D","Horas","Edad"];
+ const cols=[...SUBS.map((s,i)=>u.map(o=>o.res.subs[i].avg)),u.map(o=>num(o.r.h)),u.map(o=>num(o.r.e))];
+ const CM=names.map((_,i)=>names.map((_,j)=>i===j?1:pear(cols[i],cols[j])));
+ const gs=(key)=>{const m=new Map();u.forEach(o=>{const k=key(o);(m.get(k)||m.set(k,[]).get(k)).push(o);});
+  const g=[...m.entries()].filter(e=>e[1].length>=2).sort((a,b)=>b[1].length-a[1].length).slice(0,6);if(g.length<2)return null;
+  return g.map(([k,l])=>({name:`${k} (n=${l.length})`,vals:SUBS.map((s,i)=>mean(l.map(o=>o.res.subs[i].avg).filter(v=>v!==null)))}));};
+ return{ST,DESC,names,CM,G:[["Por ocupación",gs(o=>o.r.o)],["Por sexo / género",gs(o=>normSex(o.r.s))],["Por red social más usada",gs(o=>cap(strip(o.r.r)))]]};}
+
+/* ---- gráficas (canvas) ---- */
+const PAL=["#4f46e5","#f59e0b","#10b981","#ef4444","#06b6d4","#8b5cf6"];
+function base(title,h=420){const c=document.createElement("canvas");c.width=900;c.height=h;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,900,h);x.fillStyle="#1f2937";x.font="bold 22px sans-serif";x.textAlign="left";x.fillText(title,20,32);return[c,x];}
+function legend(x,items,y){x.font="14px sans-serif";let w=0;items.forEach(i=>w+=x.measureText(i.t).width+34);let px=Math.max(20,(900-w)/2);items.forEach(i=>{x.fillStyle=i.c;x.fillRect(px,y-11,14,14);x.fillStyle="#1f2937";x.textAlign="left";x.fillText(i.t,px+20,y+1);px+=x.measureText(i.t).width+34;});}
+function barChart(title,cats,series){const[c,x]=base(title),L=60,R=20,T=55,B=85,pw=900-L-R,ph=420-T-B,Y=v=>T+ph-(v-1)/4*ph;
+ x.font="15px sans-serif";x.textAlign="right";for(let v=1;v<=5;v++){x.strokeStyle="#e5e7eb";x.beginPath();x.moveTo(L,Y(v));x.lineTo(900-R,Y(v));x.stroke();x.fillStyle="#6b7280";x.fillText(v,L-8,Y(v)+5);}
+ x.setLineDash([6,5]);x.strokeStyle="#9ca3af";[2.33,3.66].forEach(v=>{x.beginPath();x.moveTo(L,Y(v));x.lineTo(900-R,Y(v));x.stroke();});x.setLineDash([]);
+ const gw=pw/cats.length,bw=Math.min(70,gw*0.8/series.length);
+ cats.forEach((cat,i)=>{const gx=L+gw*i+gw/2-bw*series.length/2;
+  series.forEach((s,j)=>{const v=s.vals[i];if(v==null)return;const bx=gx+j*bw,by=Y(v),cx=bx+(bw-3)/2;x.fillStyle=PAL[j%6];x.fillRect(bx,by,bw-3,Y(1)-by);
+   if(s.sds&&s.sds[i]!=null){x.strokeStyle="#111";x.beginPath();x.moveTo(cx,Y(Math.min(5,v+s.sds[i])));x.lineTo(cx,Y(Math.max(1,v-s.sds[i])));x.stroke();}
+   x.fillStyle="#1f2937";x.font="13px sans-serif";x.textAlign="center";x.fillText(v.toFixed(2),cx,by-(s.sds?Math.max(8,Y(v)-Y(Math.min(5,v+(s.sds[i]||0)))+8):6));});
+  x.fillStyle="#1f2937";x.font="13px sans-serif";x.textAlign="center";x.fillText(cat,L+gw*i+gw/2,Y(1)+22);});
+ if(series.length>1)legend(x,series.map((s,j)=>({t:s.name,c:PAL[j%6]})),405);else{x.font="12px sans-serif";x.fillStyle="#6b7280";x.textAlign="center";x.fillText("Líneas punteadas: 2.33 y 3.66 (límites de nivel bajo / moderado / alto)",450,405);}
+ return c;}
+function stackChart(title,cats,dist){const[c,x]=base(title),L=190,T=55,rh=(420-T-70)/cats.length,col=["#bfdbfe","#60a5fa","#1d4ed8"];
+ cats.forEach((cat,i)=>{const d=dist[i],t=d[0]+d[1]+d[2],y=T+i*rh;x.fillStyle="#1f2937";x.font="14px sans-serif";x.textAlign="right";x.fillText(cat,L-10,y+rh/2+2);if(!t)return;let px=L;
+  d.forEach((n,k)=>{const w=n/t*(900-L-30);x.fillStyle=col[k];x.fillRect(px,y+6,w,rh-14);if(w>38){x.fillStyle=k==2?"#fff":"#1f2937";x.textAlign="center";x.fillText((n/t*100).toFixed(0)+"%",px+w/2,y+rh/2+2);}px+=w;});});
+ legend(x,[{t:"Baja frecuencia",c:col[0]},{t:"Frecuencia moderada",c:col[1]},{t:"Alta frecuencia",c:col[2]}],405);return c;}
+
+/* ---- render ---- */
+function tbl(head,rows,bg){const t=document.createElement("table"),h=document.createElement("tr");head.forEach(s=>{const e=document.createElement("th");e.textContent=s;h.appendChild(e);});t.appendChild(h);
+ rows.forEach((r,i)=>{const tr=document.createElement("tr");r.forEach((s,j)=>{const e=document.createElement("td");e.textContent=s;if(bg&&bg[i]&&bg[i][j])e.style.background=bg[i][j];tr.appendChild(e);});t.appendChild(tr);});
+ const w=document.createElement("div");w.className="tw";w.appendChild(t);return w;}
+const heat=r=>r==null||r===1?"":r>0?`rgba(79,70,229,${Math.min(.6,Math.abs(r)*.7)})`:`rgba(239,68,68,${Math.min(.6,Math.abs(r)*.7)})`;
+function card(...n){const d=document.createElement("div");d.className="card";n.forEach(e=>d.appendChild(typeof e=="string"?Object.assign(document.createElement("p"),{textContent:e}):e));return d;}
+function render(){const A=analyze();CUR=A;CH=[];const out=$("out");out.innerHTML="";
+ $("stat").textContent=`Registros disponibles: ${A.all.length} · excluidos por ítem 25: ${A.excluded} · analizados: ${A.use.length}`;
+ $("gpdf").disabled=!A.use.length;$("gcsv").disabled=!A.all.length;if(!A.use.length)return;
+ const S=stats(A);A.S=S;
+ const h=document.createElement("h2");h.textContent="Descripción de la muestra";out.appendChild(card(h,...S.DESC));
+ out.appendChild(card(Object.assign(document.createElement("h2"),{textContent:"Estadística descriptiva (promedios 1.00–5.00)"}),
+  tbl(["Subescala","n","Media","DE","Mín","Máx","Alfa","Nivel de la media"],S.ST.map(r=>[r.s.name,r.n,f2(r.m),f2(r.sd),f2(r.min),f2(r.max),f2(r.al),r.m==null?"—":NV[lvl(r.m)]])),
+  "Alfa de Cronbach calculado con quienes respondieron todos los ítems de la subescala (se requieren al menos 3 casos)."));
+ CH.push(barChart("Promedio grupal por subescala (± 1 DE)",SUBS.map(s=>s.name),[{name:"Media",vals:S.ST.map(r=>r.m),sds:S.ST.map(r=>r.sd)}]));
+ CH.push(stackChart("Distribución de niveles por subescala",SUBS.map(s=>s.name),S.ST.map(r=>r.dist)));
+ S.G.forEach(([t,g])=>{if(g)CH.push(barChart("Promedios "+t.toLowerCase(),SUBS.map(s=>s.name),g));});
+ CH.forEach(c=>{c.style.width="100%";out.appendChild(card(c));});
+ const bg=S.CM.map(r=>r.map(heat));
+ out.appendChild(card(Object.assign(document.createElement("h2"),{textContent:"Correlaciones de Pearson"}),tbl([""].concat(S.names),S.CM.map((r,i)=>[S.names[i]].concat(r.map(f2))),bg.map(r=>[""].concat(r))),
+  "Comparaciones y correlaciones descriptivas: no se aplicaron pruebas de significancia. Con grupos pequeños interprétalas con cautela."));}
+$("files").onchange=async e=>{let ok=0,bad=0;for(const f of e.target.files){try{const t=new TextDecoder("latin1").decode(await f.arrayBuffer()),m=t.match(/\/Keywords\s*\(ECSRS1:([A-Za-z0-9+\/=]+)\)/);if(m){const r=dec(m[1]);POOL.set(r.id,r);ok++;}else bad++;}catch(_){bad++;}}
+ e.target.value="";$("msg").textContent=`PDF leídos: ${ok}`+(bad?` · sin datos legibles: ${bad} (deben ser PDF generados con esta versión del cuestionario)`:"");render();};
+$("excl").onchange=render;
+$("clr").onclick=()=>{if(confirm("¿Borrar TODOS los registros guardados en esta tablet? Los PDF ya descargados no se afectan."))try{localStorage.removeItem(KEY);POOL.clear();$("msg").textContent="Registros borrados.";render();}catch(_){}};
+
+/* ---- CSV ---- */
+$("gcsv").onclick=()=>{const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+ const hd=["id","folio","fecha","edad","sexo","ocupacion","estudios","red_social","horas_uso","item25_ok",...Array.from({length:50},(_,i)=>"q"+(i+1)),...SUBS.map(s=>s.k+"_promedio"),...SUBS.map(s=>s.k+"_nivel")];
+ const rows=CUR.all.map(o=>{const r=o.r;return[r.id,r.f,new Date(r.t).toISOString(),r.e,r.s,r.o=="Otro"?"Otro: "+r.x:r.o,r.u,r.r,r.h,o.res.attOk?1:0,...Array.from({length:50},(_,i)=>o.a[i+1]??""),...o.res.subs.map(s=>s.avg??""),...o.res.subs.map(s=>s.lv==null?"":NV[s.lv])].map(q).join(",");});
+ const b=new Blob(["\ufeff"+[hd.map(q).join(","),...rows].join("\r\n")],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ECSRS_datos_"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();a.remove();};
+
+/* ---- PDF grupal ---- */
+$("gpdf").onclick=()=>{if(!window.jspdf){alert("No se pudo cargar el generador de PDF. Verifica tu conexión a internet.");return;}
+ const S=CUR.S,doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"}),M=15,W=180;let y=15;
+ const need=hh=>{if(y+hh>285){doc.addPage();y=15;}};
+ const T=(s,sz=10,b=false,gap=2)=>{doc.setFont("helvetica",b?"bold":"normal");doc.setFontSize(sz);const L=doc.splitTextToSize(String(s),W),hh=L.length*sz*0.42;need(hh+gap);doc.text(L,M,y+sz*0.33);y+=hh+gap;};
+ const row=(cells,xs,b,fill)=>{need(7);if(fill){doc.setFillColor(...fill);doc.rect(M,y,W,6.5,"F");}doc.setFont("helvetica",b?"bold":"normal");doc.setFontSize(8.5);cells.forEach((c,i)=>doc.text(String(c),xs[i],y+4.6));y+=7;};
+ const fe=new Date().toLocaleDateString("es-MX",{day:"2-digit",month:"long",year:"numeric"});
+ T("ECSRS · Informe grupal de resultados",15,true,1);T("Generado: "+fe,9.5,false,5);
+ T("Descripción de la muestra",11.5,true,2);S.DESC.forEach(l=>T(l,9.5,false,1.5));y+=3;
+ T("Estadística descriptiva por subescala (promedios 1.00–5.00)",11.5,true,2);
+ const xs=[M+1,70,84,99,114,129,144,158];
+ row(["Subescala","n","Media","DE","Mín","Máx","Alfa","Nivel media"],xs,true,[229,231,235]);
+ S.ST.forEach(r=>row([r.s.name,r.n,f2(r.m),f2(r.sd),f2(r.min),f2(r.max),f2(r.al),r.m==null?"—":NV[lvl(r.m)]],xs));
+ T("Alfa de Cronbach con casos completos por subescala (mínimo 3). Niveles: 1.00–2.33 baja · 2.34–3.66 moderada · 3.67–5.00 alta frecuencia.",8,false,5);
+ CH.forEach(c=>{const hh=W*c.height/c.width;need(hh+4);doc.addImage(c.toDataURL("image/png"),"PNG",M,y,W,hh);y+=hh+4;});
+ T("Correlaciones de Pearson",11.5,true,2);
+ const cx=[M+1,...S.names.map((_,i)=>M+30+i*21)];
+ row([""].concat(S.names),cx,true,[229,231,235]);
+ S.CM.forEach((r,i)=>{need(7);doc.setFont("helvetica","bold");doc.setFontSize(8.5);doc.text(S.names[i],cx[0],y+4.6);doc.setFont("helvetica","normal");
+  r.forEach((v,j)=>{if(v!=null&&v!==1){const a=Math.min(.6,Math.abs(v)*.7);doc.setFillColor(...(v>0?[255-a*176,255-a*176,255-a*10]:[255-a*16,255-a*186,255-a*186]).map(Math.round));doc.rect(cx[j+1]-1,y,21,6.5,"F");}doc.text(f2(v),cx[j+1],y+4.6);});y+=7;});
+ y+=3;
+ T("Notas: se excluyeron los cuestionarios que no marcaron 3 en el ítem 25 cuando así se indicó. Comparaciones y correlaciones puramente descriptivas, sin pruebas de significancia; con grupos pequeños interprétalas con cautela. No se calcula puntaje total global y C2 se lee en dirección propia. Uso no diagnóstico.",8.5,false,0);
+ const pc=doc.getNumberOfPages();for(let p=1;p<=pc;p++){doc.setPage(p);doc.setFontSize(8);doc.setTextColor(120);doc.text(`ECSRS · Informe grupal · Página ${p} de ${pc}`,105,292,{align:"center"});doc.setTextColor(0);}
+ doc.save("ECSRS_informe_grupal_"+new Date().toISOString().slice(0,10)+".pdf");};
+
+/* ---- PWA: instalación y actualización automática ---- */
+let DEF=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();DEF=e;$("inst").classList.remove("hide");});
+window.addEventListener("appinstalled",()=>$("inst").classList.add("hide"));
+$("inst").onclick=async()=>{if(!DEF)return;DEF.prompt();await DEF.userChoice;DEF=null;$("inst").classList.add("hide");};
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
+ const had=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had)return;if(!$("s0").classList.contains("hide"))location.reload();else PEND=true;});
+ navigator.serviceWorker.register("sw.js").then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update();});}).catch(()=>{});
+}
+</script>
+</body>
+</html>

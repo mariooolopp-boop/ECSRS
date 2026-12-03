@@ -1,0 +1,14 @@
+const V="ecsrs-v1";
+const CORE=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png"];
+self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)));});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
+self.addEventListener("fetch",e=>{
+ const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
+ if(u.origin===location.origin){
+  /* mismo sitio: primero la red (así las actualizaciones llegan solas); sin internet, la copia guardada */
+  e.respondWith(fetch(r,{cache:"no-cache"}).then(res=>{const cp=res.clone();caches.open(V).then(c=>c.put(r,cp));return res;}).catch(()=>caches.match(r).then(m=>m||caches.match("./index.html"))));
+ }else if(u.hostname==="cdnjs.cloudflare.com"){
+  /* generador de PDF: se guarda la primera vez y luego funciona sin internet */
+  e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{const cp=res.clone();caches.open(V).then(c=>c.put(r,cp));return res;})));
+ }
+});
