@@ -183,7 +183,7 @@ $("fin").onclick=()=>{
   if(!confirm(`Faltan ${falt.length} reactivo(s) por responder (marcados en rojo).\n\n¿Deseas finalizar de todos modos?`))return;}
  REC=makeRec(DATA,ANS);saveRec(REC);pdf(REC);$("s2").classList.add("hide");$("s3").classList.remove("hide");scrollTo(0,0);};
 $("again").onclick=()=>pdf(REC);
-$("nuevo").onclick=()=>location.reload();
+$("nuevo").onclick=()=>{resetForm();show("s1");};
 
 /* ---- PDF ---- */
 function pdf(rec){const DATA=dOf(rec),ANS=ansOf(rec),RES=calificar(ANS);
@@ -247,7 +247,13 @@ function saveRec(r){try{const l=JSON.parse(localStorage.getItem(KEY)||"[]");l.pu
 function loadStored(){try{JSON.parse(localStorage.getItem(KEY)||"[]").forEach(r=>POOL.set(r.id,r));}catch(e){}}
 let PEND=false;
 function show(id){["s0","s1","s2","s3","s4"].forEach(x=>$(x).classList.toggle("hide",x!==id));scrollTo(0,0);if(id==="s0"&&PEND)location.reload();}
-$("b-test").onclick=()=>show("s1");
+function resetForm(){
+ ["folio","edad","sexo","otro","estudios","red","horas"].forEach(id=>$(id).value="");
+ document.querySelectorAll("#s1 input[type=radio],#s1 input[type=checkbox],#items input[type=radio]").forEach(i=>i.checked=false);
+ document.querySelectorAll(".it.miss").forEach(e=>e.classList.remove("miss"));
+ DATA=null;ANS=null;RES=null;REC=null;prog();chk();}
+document.querySelectorAll("input[type=text],input[type=number]").forEach(i=>i.setAttribute("autocomplete","off"));
+$("b-test").onclick=()=>{resetForm();show("s1");};
 $("b-an").onclick=()=>{loadStored();show("s4");render();};
 document.querySelectorAll(".home-btn").forEach(b=>b.onclick=()=>show("s0"));
 
