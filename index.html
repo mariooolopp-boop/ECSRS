@@ -312,6 +312,35 @@ function stackChart(title,cats,dist){const[c,x]=base(title),L=190,T=55,rh=(420-T
   d.forEach((n,k)=>{const w=n/t*(900-L-30);x.fillStyle=col[k];x.fillRect(px,y+6,w,rh-14);if(w>38){x.fillStyle=k==2?"#fff":"#1f2937";x.textAlign="center";x.fillText((n/t*100).toFixed(0)+"%",px+w/2,y+rh/2+2);}px+=w;});});
  legend(x,[{t:"Baja frecuencia",c:col[0]},{t:"Frecuencia moderada",c:col[1]},{t:"Alta frecuencia",c:col[2]}],405);return c;}
 
+/* ---- interpretación grupal ---- */
+const LV=["baja frecuencia","frecuencia moderada","alta frecuencia"];
+const GI={
+A:["El grupo muestra, en general, poca comparación de su apariencia física con lo que observa en redes, con aceptación corporal e independencia frente a los estándares estéticos digitales.","El grupo se compara de forma situacional o esporádica en cuanto a su apariencia; la comparación responde al contexto sin dominar la experiencia cotidiana.","El grupo tiende a evaluar con frecuencia su cuerpo, rostro o arreglo personal tomando como estándar lo que observa en redes, lo que puede acompañarse de inconformidad corporal, edición de imagen o evitación al mostrarse."],
+B:["El grupo muestra, en general, poca comparación de sus logros y estilo de vida, con satisfacción con el propio ritmo y los propios logros sin necesidad de contraste externo.","El grupo se compara de forma situacional o esporádica en cuanto a logros y estilo de vida; la comparación responde al contexto sin dominar la experiencia cotidiana.","El grupo tiende a medir su progreso académico, laboral, económico o social frente a las publicaciones ajenas, con posible sensación de rezago o desvalorización personal."],
+C1:["Tras compararse en redes, el grupo reporta poco malestar emocional, lo que indica estabilidad emocional al navegar en redes sociales.","El grupo experimenta malestar emocional de forma ocasional tras compararse; responde al contexto sin dominar la experiencia cotidiana.","Tras compararse en redes, el grupo tiende a experimentar con frecuencia tristeza, frustración, envidia, ansiedad, inseguridad o rumiación mental que puede interferir con sus actividades diarias."],
+C2:["El grupo reporta poca inspiración, motivación, gratitud o alegría por los logros ajenos al observar publicaciones de otras personas (lectura independiente de C1).","El grupo reporta de forma ocasional inspiración, motivación o gratitud al observar publicaciones de otras personas (lectura independiente de C1).","Observar las publicaciones de otras personas suele generar en el grupo inspiración, motivación personal, gratitud por lo propio y alegría genuina por los logros ajenos (lectura independiente de C1)."],
+D:["El grupo muestra poca búsqueda de validación digital, con autonomía expresiva y estabilidad anímica frente a la interacción digital.","El grupo busca validación digital de forma situacional o esporádica, sin que domine su experiencia cotidiana.","El grupo tiende a que su autoestima, su conducta de publicación y su estado de ánimo dependan en gran medida de las reacciones ('me gusta' y comentarios) recibidas."]};
+function gInterp(S){
+ const pct=(n,t)=>(n/t*100).toFixed(1)+" %";
+ const subs=S.ST.map(r=>{const k=r.s.k;if(!r.n)return{head:r.s.name,text:"No hay datos suficientes para interpretar esta subescala."};
+  const lv=lvl(r.m),t=r.n,d=r.dist,pr=d.map(v=>v/t*100),c2=k==="C2";
+  let x=`El promedio grupal fue M = ${f2(r.m)} (DE = ${f2(r.sd)}), correspondiente a ${LV[lv]}. Según las interpretaciones individuales (n = ${t}): ${d[0]} participantes (${pct(d[0],t)}) en baja frecuencia, ${d[1]} (${pct(d[1],t)}) en frecuencia moderada y ${d[2]} (${pct(d[2],t)}) en alta frecuencia. `+GI[k][lv];
+  if(!c2&&lv!==2&&pr[2]>=25)x+=` Aunque el promedio no es alto, una proporción importante del grupo (${pr[2].toFixed(1)} %) se ubica en alta frecuencia; conviene revisar esos casos de forma individual.`;
+  if(c2&&lv!==0&&pr[0]>=25)x+=` Una proporción importante del grupo (${pr[0].toFixed(1)} %) reporta baja frecuencia de impacto constructivo; conviene revisar esos casos de forma individual.`;
+  if(r.sd>=0.8)x+=" La dispersión es amplia (DE ≥ 0.80): las respuestas son heterogéneas dentro del grupo, por lo que el promedio resume de forma limitada a cada participante.";
+  return{head:`${r.s.name} — M = ${f2(r.m)} · ${cap(LV[lv])}`,text:x};});
+ const ok=S.ST.filter(r=>r.n&&r.s.k!=="C2"),res=[];
+ if(ok.length){const hi=ok.reduce((a,b)=>b.m>a.m?b:a),lo=ok.reduce((a,b)=>b.m<a.m?b:a),al=ok.filter(r=>lvl(r.m)===2).map(r=>r.s.name);
+  const hM=f2(hi.m),lM=f2(lo.m);
+  if(hM===lM)res.push(`Las dimensiones A, B, C1 y D obtuvieron el mismo promedio en el grupo (M = ${hM}, ${LV[lvl(hi.m)]}).`);
+  else{const hs=ok.filter(r=>f2(r.m)===hM).map(r=>r.s.name),ls=ok.filter(r=>f2(r.m)===lM).map(r=>r.s.name);
+   res.push(`Entre las dimensiones A, B, C1 y D, ${hs.length>1?"las de mayor frecuencia en el grupo fueron":"la de mayor frecuencia en el grupo fue"} ${hs.join(" y ")} (M = ${hM}, ${LV[lvl(hi.m)]}) y ${ls.length>1?"las de menor frecuencia fueron":"la de menor frecuencia fue"} ${ls.join(" y ")} (M = ${lM}, ${LV[lvl(lo.m)]}).`);}
+  res.push(al.length?`Presentan promedio en alta frecuencia: ${al.join("; ")}.`:"Ninguna de estas dimensiones alcanzó, en promedio, el nivel de alta frecuencia.");}
+ const c1=S.ST[2],c2=S.ST[3];
+ if(c1.n&&c2.n){const df=c1.m-c2.m;res.push(`Contraste descriptivo: el malestar emocional (C1, M = ${f2(c1.m)}) y el impacto constructivo (C2, M = ${f2(c2.m)}) se leen por separado y no se suman; ${df>0.25?"el grupo reporta más malestar que impacto constructivo":df<-0.25?"el grupo reporta más impacto constructivo que malestar":"ambos se reportan con una frecuencia similar"} tras observar redes sociales.`);}
+ return{resumen:res,subs};}
+const hp=(a,b)=>{const p=document.createElement("p"),s=document.createElement("b");s.textContent=a;p.appendChild(s);p.appendChild(document.createElement("br"));p.appendChild(document.createTextNode(b));return p;};
+
 /* ---- render ---- */
 function tbl(head,rows,bg){const t=document.createElement("table"),h=document.createElement("tr");head.forEach(s=>{const e=document.createElement("th");e.textContent=s;h.appendChild(e);});t.appendChild(h);
  rows.forEach((r,i)=>{const tr=document.createElement("tr");r.forEach((s,j)=>{const e=document.createElement("td");e.textContent=s;if(bg&&bg[i]&&bg[i][j])e.style.background=bg[i][j];tr.appendChild(e);});t.appendChild(tr);});
@@ -326,6 +355,8 @@ function render(){const A=analyze();CUR=A;CH=[];const out=$("out");out.innerHTML
  out.appendChild(card(Object.assign(document.createElement("h2"),{textContent:"Estadística descriptiva (promedios 1.00–5.00)"}),
   tbl(["Subescala","n","Media","DE","Mín","Máx","Alfa","Nivel de la media"],S.ST.map(r=>[r.s.name,r.n,f2(r.m),f2(r.sd),f2(r.min),f2(r.max),f2(r.al),r.m==null?"—":NV[lvl(r.m)]])),
   "Alfa de Cronbach calculado con quienes respondieron todos los ítems de la subescala (se requieren al menos 3 casos)."));
+ const G=gInterp(S);
+ out.appendChild(card(Object.assign(document.createElement("h2"),{textContent:"Interpretación grupal"}),...G.resumen,...G.subs.map(g=>hp(g.head,g.text)),"La interpretación grupal se basa en el promedio del grupo y en la distribución de las interpretaciones individuales. Es descriptiva y no diagnóstica."));
  CH.push(barChart("Promedio grupal por subescala (± 1 DE)",SUBS.map(s=>s.name),[{name:"Media",vals:S.ST.map(r=>r.m),sds:S.ST.map(r=>r.sd)}]));
  CH.push(stackChart("Distribución de niveles por subescala",SUBS.map(s=>s.name),S.ST.map(r=>r.dist)));
  S.G.forEach(([t,g])=>{if(g)CH.push(barChart("Promedios "+t.toLowerCase(),SUBS.map(s=>s.name),g));});
@@ -358,6 +389,10 @@ $("gpdf").onclick=()=>{if(!window.jspdf){alert("No se pudo cargar el generador d
  row(["Subescala","n","Media","DE","Mín","Máx","Alfa","Nivel media"],xs,true,[229,231,235]);
  S.ST.forEach(r=>row([r.s.name,r.n,f2(r.m),f2(r.sd),f2(r.min),f2(r.max),f2(r.al),r.m==null?"—":NV[lvl(r.m)]],xs));
  T("Alfa de Cronbach con casos completos por subescala (mínimo 3). Niveles: 1.00–2.33 baja · 2.34–3.66 moderada · 3.67–5.00 alta frecuencia.",8,false,5);
+ const GI2=gInterp(S);
+ T("Interpretación grupal",11.5,true,2);GI2.resumen.forEach(l=>T(l,9.5,false,2));y+=1;
+ GI2.subs.forEach(g=>{T(g.head,10,true,1);T(g.text,9.5,false,3);});
+ T("La interpretación grupal se basa en el promedio del grupo y en la distribución de las interpretaciones individuales (baja, moderada y alta frecuencia). Es descriptiva y no diagnóstica.",8,false,5);
  CH.forEach(c=>{const hh=W*c.height/c.width;need(hh+4);doc.addImage(c.toDataURL("image/png"),"PNG",M,y,W,hh);y+=hh+4;});
  T("Correlaciones de Pearson",11.5,true,2);
  const cx=[M+1,...S.names.map((_,i)=>M+30+i*21)];
